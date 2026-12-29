@@ -1,0 +1,14 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import rateLimit from 'express-rate-limit';
+const app=express();
+app.set('trust proxy',1);
+app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'},contentSecurityPolicy:false}));
+app.use(cors({origin:true,credentials:false,methods:['GET','POST','OPTIONS'],allowedHeaders:['Content-Type','Authorization','apikey']}));
+app.use(express.json({limit:'1mb'}));
+app.use('/api',rateLimit({windowMs:60_000,limit:90,standardHeaders:true,legacyHeaders:false}));
+app.get('/api/health',(_req,res)=>res.status(200).json({ok:true,service:'unboxed-branding-api',timestamp:new Date().toISOString()}));
+app.get('/api/session-check',async(req,res)=>{const token=(req.headers.authorization||'').replace(/^Bearer\s+/i,'');if(!token)return res.status(401).json({ok:false,error:'Authentication required'});const url=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL;const key=process.env.SUPABASE_ANON_KEY||process.env.VITE_SUPABASE_ANON_KEY;if(!url||!key)return res.status(503).json({ok:false,error:'Supabase server configuration missing'});try{const r=await fetch(url+'/auth/v1/user',{headers:{apikey:key,Authorization:'Bearer '+token}});const data=await r.json();return res.status(r.status).json(r.ok?{ok:true,user:{id:data.id,email:data.email}}:{ok:false,error:data.message||'Invalid session'});}catch{return res.status(502).json({ok:false,error:'Identity provider unavailable'});}});
+app.use('/api',(req,res)=>res.status(404).json({ok:false,error:'API route not found'}));
+export default app;
