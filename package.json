@@ -1,0 +1,27 @@
+{
+  "name": "unboxed-branding-tool",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.89.0",
+    "express": "5.1.0",
+    "helmet": "8.1.0",
+    "cors": "2.8.5",
+    "express-rate-limit": "8.2.1",
+    "lucide-react": "0.562.0",
+    "framer-motion": "12.23.26",
+    "react": "19.2.3",
+    "react-dom": "19.2.3"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.1.2",
+    "vite": "7.2.2"
+  }
+}
