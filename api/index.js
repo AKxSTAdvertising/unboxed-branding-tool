@@ -6,7 +6,7 @@ import {createClient} from '@supabase/supabase-js';
 const app=express();app.set('trust proxy',1);
 app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'},contentSecurityPolicy:false}));
 app.use(cors({origin:true,credentials:false,methods:['GET','POST','PATCH','OPTIONS'],allowedHeaders:['Content-Type','Authorization','apikey']}));
-app.use(express.json({limit:'2mb'}));app.use('/api',rateLimit({windowMs:60_000,limit:90,standardHeaders:true,legacyHeaders:false}));
+app.use(express.json({limit:'2mb'}));app.use((req,_res,next)=>{if(req.path.endsWith('/index.js')&&typeof req.query.path==='string')req.url='/api/'+req.query.path;next();});app.use('/api',rateLimit({windowMs:60_000,limit:90,standardHeaders:true,legacyHeaders:false}));
 const url=()=>process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL;
 const anon=()=>process.env.SUPABASE_ANON_KEY||process.env.VITE_SUPABASE_ANON_KEY;
 const service=()=>process.env.SUPABASE_SERVICE_ROLE_KEY;
